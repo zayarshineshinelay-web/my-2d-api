@@ -1,0 +1,24 @@
+const express = require('express');
+const app = express();
+const PORT = process.env.PORT || 8080;
+
+app.use(express.json());
+
+// Sample Data
+let bettingData = [];
+
+// GET Route (ဒေတာ ပြန်ကြည့်ရန်)
+app.get('/api/bets', (req, res) => {
+    res.json({ success: true, data: bettingData });
+});
+
+// POST Route (ဒေတာ အသစ်ထည့်ရန်)
+app.post('/api/bets', (req, res) => {
+    const newBet = req.body;
+    bettingData.push(newBet);
+    res.json({ success: true, message: "Bet added successfully", data: newBet });
+});
+
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+});
