@@ -23,7 +23,7 @@ app.post('/api/bets', async (req, res) => {
 
     // Google Sheet သို့ ပို့ဆောင်ရန်
     try {
-        await fetch('သင့်ရဲ့_Apps_Script_URL_လင့်ခ်ရှည်ကြီးကို_ဒီမှာထည့်ပါ', {
+        await fetch('https://script.google.com/macros/s/AKfycbzYqMKBEphOdhTWQnbUWY3B1lCXyVabob8_tOkVm0x0LtaA8VhqUs9MtA4MTlUCv5gEfA/exec' , {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(newBet)
