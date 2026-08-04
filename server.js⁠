@@ -4,11 +4,75 @@ const PORT = process.env.PORT || 8080;
 
 app.use(express.json());
 
+// ဒေတာများကို တည်ငြိမ်စွာ သိမ်းဆည်းရန် Array
 let bettingData = [];
 
-// Home Route
+// Home Route (Admin Table ဇယားပါ တစ်ခါတည်း ထည့်ပေးထားသည်)
 app.get('/', (req, res) => {
-    res.send('2D API Server is Running Successfully!');
+    res.send(`
+        <!DOCTYPE html>
+        <html lang="my">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>2D Admin Dashboard</title>
+            <style>
+                body { font-family: sans-serif; background: #f4f6f9; padding: 20px; }
+                .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+                h2 { color: #333; text-align: center; }
+                table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+                th { background-color: #007bff; color: white; }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <h2>အေဂျင်များ ထိုးထားသော စာရင်းများ</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>အေဂျင်နာမည်</th>
+                            <th>အချိန်</th>
+                            <th>ဂဏန်း</th>
+                            <th>ပမာဏ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="betTableBody">
+                        <tr><td colspan="4" style="text-align: center;">ဒေတာများကို ရယူနေပါသည်...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <script>
+                async function fetchBets() {
+                    try {
+                        const response = await fetch('/api/bets');
+                        const result = await response.json();
+                        if (result.success && result.data) {
+                            const tbody = document.getElementById('betTableBody');
+                            if (result.data.length === 0) {
+                                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">ထိုးကြေးစာရင်း မရှိသေးပါ။</td></tr>';
+                                return;
+                            }
+                            tbody.innerHTML = '';
+                            // နောက်ဆုံးတင်ထားတာ အပေါ်ဆုံးမှာပေါ်ရန် .reverse() သုံးထားသည်
+                            result.data.slice().reverse().forEach(bet => {
+                                tbody.innerHTML += \`<tr>
+                                    <td>\${bet.agent || ''}</td>
+                                    <td>\${bet.dateTime || ''}</td>
+                                    <td>\${bet.number || ''}</td>
+                                    <td>\${bet.amount || ''}</td>
+                                </tr>\`;
+                            });
+                        }
+                    } catch (err) { console.error(err); }
+                }
+                fetchBets();
+                setInterval(fetchBets, 3000); // ၃ စက္ကန့်တစ်ကြိမ် အလိုအလျောက် Refresh လုပ်မည်
+            </script>
+        </body>
+        </html>
+    `);
 });
 
 // GET: ထိုးကြေးဒေတာများ ရယူရန်
@@ -16,42 +80,14 @@ app.get('/api/bets', (req, res) => {
     res.json({ success: true, data: bettingData });
 });
 
-// POST: ထိုးကြေးဒေတာအသစ် သိမ်းဆည်းရန်
+// POST: ထိုးကြေးဒေတာအသစ် သိမ်းဆည်းရန် (Google Sheet လုံးဝဖြုတ်ထားသည်)
 app.post('/api/bets', (req, res) => {
     const newBet = req.body;
+    
+    // ရလာတဲ့ ဒေတာအသစ်ကို Server ရဲ့ Array ထဲ ထည့်မည်
     bettingData.push(newBet);
 
-    // Google Sheet သို့ https module ဖြင့် ပို့ဆောင်ခြင်း
-    const https = require('https');
-    const dataString = JSON.stringify(newBet);
-
-    const url = new URL('https://script.google.com/macros/s/AKfycbykG8F_pOsKAGTYC1TdFWmTXEvf85NKv7lGjbATJdGIq4J7cm35oJRXPrCTartswDSV/exec'); // သင့်ရဲ့ URL အပြည့်အစုံကို ထည့်ပါ
-
-    const options = {
-        hostname: url.hostname,
-        path: url.pathname + url.search,
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Content-Length': dataString.length
-        }
-    };
-
-    const sheetReq = https.request(options, (sheetRes) => {
-        sheetRes.on('data', () => {});
-    });
-
-    sheetReq.on('error', (err) => {
-        console.log('Sheet Sync Error:', err);
-    });
-
-    sheetReq.write(dataString);
-    sheetReq.end();
-
     res.json({ success: true, message: "Bet added successfully" });
-});
-
-
 });
 
 app.listen(PORT, () => {
