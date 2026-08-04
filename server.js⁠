@@ -17,10 +17,24 @@ app.get('/api/bets', (req, res) => {
 });
 
 // POST: ထိုးကြေးဒေတာအသစ် သိမ်းဆည်းရန်
-app.post('/api/bets', (req, res) => {
+app.post('/api/bets', async (req, res) => {
     const newBet = req.body;
     bettingData.push(newBet);
-    res.json({ success: true, message: "Bet added successfully", data: newBet });
+
+    // Google Sheet သို့ ပို့ဆောင်ရန်
+    try {
+        await fetch('သင့်ရဲ့_Apps_Script_URL_လင့်ခ်ရှည်ကြီးကို_ဒီမှာထည့်ပါ', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newBet)
+        });
+    } catch (err) {
+        console.log('Sheet Sync Error:', err);
+    }
+
+    res.json({ success: true, message: "Bet added successfully" });
+});
+
 });
 
 app.listen(PORT, () => {
