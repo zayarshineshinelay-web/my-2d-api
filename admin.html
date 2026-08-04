@@ -1,1 +1,63 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <title>2D Admin Dashboard</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f9; }
+        h2 { color: #333; }
+        table { width: 100%; border-collapse: collapse; background: #fff; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #007bff; color: white; }
+    </style>
+</head>
+<body>
+
+    <h2>အေဂျင်များ ထိုးထားသော စာရင်းများ</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>အေဂျင်နာမည်</th>
+                <th>အချိန်</th>
+                <th>ဂဏန်း</th>
+                <th>ပမာဏ</th>
+            </tr>
+        </thead>
+        <tbody id="betTableBody">
+            <!-- ဒေတာများ ဒီနေရာမှာ အလိုအလျောက် ပေါ်လာပါမယ် -->
+        </tbody>
+    </table>
+
+    <script>
+        async function fetchBets() {
+            try {
+                const response = await fetch('/api/bets');
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    const tbody = document.getElementById('betTableBody');
+                    tbody.innerHTML = ''; // Clear old data
+                    
+                    result.data.forEach(bet => {
+                        const row = `<tr>
+                            <td>${bet.agent || ''}</td>
+                            <td>${bet.dateTime || ''}</td>
+                            <td>${bet.number || ''}</td>
+                            <td>${bet.amount || ''}</td>
+                        </tr>`;
+                        tbody.innerHTML += row;
+                    });
+                }
+            } catch (err) {
+                console.error('Error fetching bets:', err);
+            }
+        }
+
+        // စစချင်း တင်မယ်၊ ပြီးရင် ၅ စက္ကန့်တစ်ကြိမ် အလိုအလျောက် Update လုပ်မယ်
+        fetchBets();
+        setInterval(fetchBets, 5000);
+    </script>
+
+</body>
+</html>
 
