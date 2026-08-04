@@ -25,7 +25,7 @@ app.post('/api/bets', (req, res) => {
     const https = require('https');
     const dataString = JSON.stringify(newBet);
 
-    const url = new URL('https://script.google.com/macros/s/AKfycby5P1ofAKfp2ntMhceECnMMekxP_hAgQNI5wEZQaJcFroy1bYvYvdfP0GZCJPm-L7vKPg/exec'); // သင့်ရဲ့ URL အပြည့်အစုံကို ထည့်ပါ
+    const url = new URL('https://script.google.com/macros/s/AKfycbykG8F_pOsKAGTYC1TdFWmTXEvf85NKv7lGjbATJdGIq4J7cm35oJRXPrCTartswDSV/exec'); // သင့်ရဲ့ URL အပြည့်အစုံကို ထည့်ပါ
 
     const options = {
         hostname: url.hostname,
