@@ -17,23 +17,40 @@ app.get('/api/bets', (req, res) => {
 });
 
 // POST: ထိုးကြေးဒေတာအသစ် သိမ်းဆည်းရန်
-app.post('/api/bets', async (req, res) => {
+app.post('/api/bets', (req, res) => {
     const newBet = req.body;
     bettingData.push(newBet);
 
-    // Google Sheet သို့ ပို့ဆောင်ရန်
-    try {
-        await fetch('https://script.google.com/macros/s/AKfycbzYqMKBEphOdhTWQnbUWY3B1lCXyVabob8_tOkVm0x0LtaA8VhqUs9MtA4MTlUCv5gEfA/exec' , {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(newBet)
-        });
-    } catch (err) {
+    // Google Sheet သို့ https module ဖြင့် ပို့ဆောင်ခြင်း
+    const https = require('https');
+    const dataString = JSON.stringify(newBet);
+
+    const url = new URL('https://script.google.com/macros/s/AKfycby5P1ofAKfp2ntMhceECnMMekxP_hAgQNI5wEZQaJcFroy1bYvYvdfP0GZCJPm-L7vKPg/exec'); // သင့်ရဲ့ URL အပြည့်အစုံကို ထည့်ပါ
+
+    const options = {
+        hostname: url.hostname,
+        path: url.pathname + url.search,
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Content-Length': dataString.length
+        }
+    };
+
+    const sheetReq = https.request(options, (sheetRes) => {
+        sheetRes.on('data', () => {});
+    });
+
+    sheetReq.on('error', (err) => {
         console.log('Sheet Sync Error:', err);
-    }
+    });
+
+    sheetReq.write(dataString);
+    sheetReq.end();
 
     res.json({ success: true, message: "Bet added successfully" });
 });
+
 
 });
 
